@@ -10,7 +10,7 @@ Full-video audiovisual understanding for AI agents, delivered as an MCP server:
 Everything runs in parallel and caches by URL, so re-watching is instant.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .pipeline import WatchResult, run_watch
 

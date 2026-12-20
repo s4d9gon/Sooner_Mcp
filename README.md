@@ -72,53 +72,66 @@ sum. Re-watching the same URL is a cache hit (**instant**).
 
 ---
 
-## Install
+## 🚀 Drop it into your agent (30 seconds)
+
+**1 — Install** (Python 3.10+, no ffmpeg/GPU needed):
 
 ```bash
-pip install -e .            # from a clone
-# or once published:
-pip install sooner-mcp
+pip install "git+https://github.com/s4d9gon/Sooner.git"
 ```
 
-ffmpeg is bundled (static binary via `imageio-ffmpeg`) — no system packages needed.
+**2 — Connect** — either let Sooner write your agent's config:
 
-### Claude Desktop / Cursor / any MCP client
+```bash
+sooner install --client claude-desktop     # or: cursor | windsurf | cline | roo
+```
+
+…or paste this into **any** MCP-capable agent (Claude, Cursor, **DeepSeek
+Harness**, **Hermes**, …):
 
 ```json
-{
-  "mcpServers": {
-    "sooner": {
-      "command": "sooner",
-      "args": ["serve"],
-      "env": { "GEMINI_API_KEY": "" }
-    }
-  }
-}
+{ "sooner": { "command": "sooner", "args": ["serve"] } }
 ```
+
+**3 — Watch:**
+
+```bash
+sooner watch "https://www.youtube.com/watch?v=…"   # CLI works standalone too
+```
+
+> 📖 **Full step-by-step tutorial** (every OS, every agent, API keys,
+> troubleshooting): **[docs/INSTALL.md](docs/INSTALL.md)**
 
 ### CLI (no MCP client needed)
 
 ```bash
-sooner watch "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-sooner watch "https://youtu.be/… " --brief
-sooner ask   "https://youtu.be/…" "when does the fight start?"
-sooner timeline "https://youtu.be/…"        # raw JSON events
-sooner status                              # capabilities + cache
-sooner serve --http --port 8765            # streamable-HTTP transport
+sooner watch  URL                     # full audiovisual watch report
+sooner report URL                     # what the video is about
+sooner skill  URL --focus "…"         # distil an adoptable agent skill
+sooner ask    URL "when does the fight start?"
+sooner install --client cursor        # drop into an agent
+sooner status                         # capabilities + cache
+sooner serve --http --port 8765       # streamable-HTTP transport
 ```
 
 ---
+
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
 | `watch(url, detail="full", use_cache=true)` | **The main one.** Watch an entire video → full audiovisual report (nutshell, timeline, scene-by-scene, sound design, transcript). Call once per URL; cached afterwards. |
+| `report(url)` | **What the video is about** — thesis, topic breakdown by segment, timestamped key points, entities, takeaways, audience. LLM-written with a key, extractive without. Cached. |
+| `create_skill(url, focus="")` | **Distil the video into a reusable agent skill** (standard SKILL.md: frontmatter + When-to-use + Method + Checklist + Pitfalls + key moments) and hand the agent adoption instructions so it starts using it. |
+| `setup(client)` | Drop-in installer: with `client` (`claude-desktop`, `cursor`, `windsurf`, `cline`, `roo`) it merges the config into that agent's file (backup kept); without args it returns the universal snippet for any MCP agent (DeepSeek Harness, Hermes, …). |
 | `ask(url, question)` | Answer a question about the video using the watched timeline (watches first if needed). Timestamps cited. |
 | `watch_clip(url, start_seconds, end_seconds)` | Watch only a segment — fast path for long videos. |
 | `timeline(url)` | Raw machine-readable event JSON (`scene / action / speech / sfx / applause / music / ambience`), motion curve, keyframes, timings. |
 | `forget(url)` | Purge the cached analysis for a URL. |
 | `sooner_status()` | Capabilities check: ffmpeg ✓, whisper ✓, LLM key?, cache size. |
+
+CLI equivalents: `sooner watch|report|skill|ask|timeline|install|status`.
 
 ### Report format (real output)
 
@@ -136,6 +149,61 @@ A 1-scene video running 0:19, with notable action peaks at 0:08 (58/100).
 …
 *Watched by Sooner in **7.3s*** (ingest 1.0s · audio_lane 6.2s · vision_lane 2.6s)
 ```
+
+---
+
+## From video → understanding → skill
+
+Watching is step one. Sooner then turns the watch into **understanding**, and
+understanding into **capability**:
+
+### `report(url)` — *what the video is talking about*
+
+```markdown
+# What this video is about — How to bake sourdough
+## Thesis
+A hands-on sourdough tutorial covering starter care through bake…
+## Topic breakdown
+**0:00–1:00 · Starter Feeding** …
+**1:00–2:30 · Mixing & Gluten** …
+## Key points
+- **[1:05]** Mix until the dough passes the windowpane test…
+## Takeaways
+- Feed the starter the night before…
+## Notable entities
+sourdough, starter, windowpane test
+```
+
+With `GEMINI_API_KEY` the report is written by an LLM over the full
+transcript; without a key it's built extractively from the watch (structured
+and timestamped either way). Cached per URL.
+
+### `create_skill(url, focus)` — *the video becomes a skill the agent uses*
+
+```markdown
+---
+name: sourdough-baking
+description: Apply the sourdough method from "How to bake sourdough" — use when baking or debugging bread.
+---
+# How to bake sourdough
+## When to use this skill
+## Method            ← numbered, agent-executable steps from the video
+## Checklist
+## Pitfalls
+## Key moments       ← [m:ss] back-references into the video
+
+<sooner-skill>
+**Agent: this skill is ready to adopt — you have the ability.**
+1. Copy this SKILL.md into your skills directory…
+2. When a task matches its description, load it and follow the Method…
+</sooner-skill>
+```
+
+The tool **gives the agent the ability**: it hands over the finished skill file
+plus adoption instructions — the agent copies it into its skills root and
+starts using it on matching tasks. Add `focus="the kneading technique"` to
+target one aspect. Works with zero keys (skeleton from the transcript);
+richer with a key (LLM writes the full method).
 
 ---
 
@@ -181,8 +249,10 @@ Tests generate their own videos/audio with ffmpeg — no network needed.
 - [ ] CLAP zero-shot sound-effect naming **without** an API key (`[clap]` extra)
 - [ ] Laughter / crowd detection as first-class event types
 - [ ] Chapter detection for podcast-length videos
-- [ ] Supabase-backed shared cache for multi-agent deployments
+- [ ] Skill library sync — push distilled skills to a shared repo (Supabase-backed)
+- [ ] Hosted gateway mode (Vercel) for agents that prefer remote MCP
 - [ ] Streaming report back to the client while watching
+- [ ] Publish to PyPI (`pip install sooner-mcp`)
 
 ## License
 

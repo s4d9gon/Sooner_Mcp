@@ -203,6 +203,73 @@ def sooner_status() -> str:
     return "\n".join(lines)
 
 
+@mcp.tool()
+async def report(url: str, use_cache: bool = True, ctx: Context = None) -> str:
+    """Full report of WHAT THE VIDEO IS ABOUT — its thesis, a topic breakdown by
+    segment, timestamped key points, notable entities, takeaways and intended
+    audience. Watches the video first if it isn't cached.
+
+    Use this when the agent must *understand the content* (what the video is
+    talking about / teaching / arguing), not just the audiovisual events.
+    With GEMINI_API_KEY the report is written by an LLM over the full transcript;
+    without a key it is built extractively from the watch (still structured and
+    timestamped). Result is cached per URL.
+    """
+    opts = Options(use_cache=use_cache)
+    result = await _run_watch_tool(url, opts, ctx)
+    from .insight import understand
+
+    _u, md = await _run_in_thread(understand, result.timeline, opts, None, use_cache)
+    return md + f'\n<sooner key="{result.key}" product="report">'
+
+
+@mcp.tool()
+async def create_skill(url: str, focus: str = "", ctx: Context = None) -> str:
+    """Distil the video into a reusable AGENT SKILL (a SKILL.md) the agent can
+    adopt and start using — the ability to turn watched content into capability.
+
+    The returned markdown follows the standard skill format (YAML frontmatter
+    with name/description, then When-to-use, Method, Checklist, Pitfalls,
+    timestamped Key moments) and ends with adoption instructions telling the
+    agent exactly how to install and load it. Watches/caches the video first.
+
+    Args:
+        url: video URL (any platform).
+        focus: optional — what to extract, e.g. "the debugging workflow",
+            "the recipe", "their negotiation framework". Defaults to the video's
+            core method/lessons.
+    """
+    opts = Options()
+    result = await _run_watch_tool(url, opts, ctx)
+    from .insight import make_skill, understand
+
+    u, _md = await _run_in_thread(understand, result.timeline, opts, None, True)
+    path, text = await _run_in_thread(make_skill, result.timeline, u, focus, None, True)
+    return text + f'\n<sooner key="{result.key}" skill_path="{path}">'
+
+
+@mcp.tool()
+def setup(client: str = "", ctx: Context = None) -> str:
+    """Drop Sooner into an MCP-compatible agent (Claude Desktop, Cursor,
+    Windsurf, DeepSeek Harness, Hermes, …).
+
+    With `client` set to one of: claude-desktop | cursor | windsurf | cline | roo
+    — it MERGES {"sooner": …} into that client's config file (idempotent, backup
+    kept) and reports the path. With no argument it returns the universal
+    copy-paste snippet that works with any MCP client.
+    """
+    from .installer import install, snippet
+
+    if client:
+        rep = install(client)
+        if rep.get("ok"):
+            return (f"✅ {rep['message']}\n"
+                    + (f"Backup: {rep['backup']}\n" if rep.get("backup") else "")
+                    + "Config entry: " + json.dumps({"sooner": {"command": "sooner", "args": ["serve"]}}))
+        return rep.get("message", "install failed") + "\n\n" + snippet(client)
+    return snippet()
+
+
 # --------------------------------------------------------------------------- #
 # helpers
 # --------------------------------------------------------------------------- #
@@ -303,15 +370,20 @@ def _answer_with_llm(question: str, passages: list[dict], result) -> str | None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="sooner", description="Sooner — MCP server that watches videos")
     parser.add_argument("command", nargs="?", default="serve",
-                        choices=["serve", "watch", "ask", "status", "timeline", "forget"],
+                        choices=["serve", "watch", "report", "skill", "ask", "status",
+                                 "timeline", "forget", "install"],
                         help="serve = MCP server (default)")
-    parser.add_argument("target", nargs="?", help="video URL (for watch/ask/timeline/forget)")
+    parser.add_argument("target", nargs="?", help="video URL (for watch/report/skill/ask/timeline/forget)")
     parser.add_argument("question", nargs="?", help="question (for ask)")
     parser.add_argument("--http", action="store_true", help="serve with streamable-HTTP transport")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--brief", action="store_true", help="brief report")
     parser.add_argument("--no-cache", action="store_true")
+    parser.add_argument("--focus", default="", help="skill focus (for sooner skill)")
+    parser.add_argument("--client", default="", help="agent client (for sooner install)")
+    parser.add_argument("--print", dest="print_only", action="store_true",
+                        help="print config snippet instead of writing (for sooner install)")
     args = parser.parse_args(argv)
 
     if args.command == "serve":
@@ -334,6 +406,26 @@ def main(argv: list[str] | None = None) -> None:
         print(sooner_status())
         return
 
+    if args.command == "install":
+        from .installer import install, snippet
+        from .installer import status as install_status
+
+        if args.print_only or not args.client:
+            print(snippet(args.client or None))
+            if not args.client:
+                print("\n" + install_status())
+            return
+        rep = install(args.client)
+        if rep.get("ok"):
+            print(f"✅ {rep['message']}")
+            if rep.get("backup"):
+                print(f"   backup: {rep['backup']}")
+        else:
+            print(f"⚠️  {rep.get('message')}")
+            print(snippet(args.client))
+            raise SystemExit(1)
+        return
+
     if not args.target:
         raise SystemExit(f"sooner {args.command} requires a video URL")
 
@@ -343,6 +435,24 @@ def main(argv: list[str] | None = None) -> None:
         r = run_watch(args.target, opts, progress=lambda m: print(f"  · {m}", flush=True))
         print(r.report)
         print(f"[sooner] {time.time() - t0:.1f}s total, key={r.key}")
+    elif args.command == "report":
+        from .insight import understand
+
+        r = run_watch(args.target, opts, progress=lambda m: print(f"  · {m}", flush=True))
+        _u, md = understand(r.timeline, opts, progress=lambda m: print(f"  · {m}", flush=True),
+                            use_cache=not args.no_cache)
+        print(md)
+        print(f"[sooner] {time.time() - t0:.1f}s total")
+    elif args.command == "skill":
+        from .insight import make_skill, understand
+
+        r = run_watch(args.target, opts, progress=lambda m: print(f"  · {m}", flush=True))
+        u, _md = understand(r.timeline, opts, use_cache=not args.no_cache)
+        path, text = make_skill(r.timeline, u, focus=args.focus,
+                                progress=lambda m: print(f"  · {m}", flush=True),
+                                use_cache=not args.no_cache)
+        print(text)
+        print(f"\n[sooner] skill written to {path}")
     elif args.command == "timeline":
         r = run_watch(args.target, opts)
         print(json.dumps(r.timeline, ensure_ascii=False, indent=1))

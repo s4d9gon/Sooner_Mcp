@@ -8,6 +8,7 @@ this dependency-free for agents running in bare containers.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -105,6 +106,10 @@ def resolve_url(url: str, dest_dir: Path, opts: Options, progress=None) -> tuple
         "noprogress": True,
         "progress_hooks": [hook],
         "retries": 3,
+
+        # export SOONER_COOKIES=~/cookies.txt when a site demands login
+        **({"cookiefile": os.path.expanduser(os.environ["SOONER_COOKIES"])}
+           if os.environ.get("SOONER_COOKIES") else {}),
         # yt-dlp accepts a full binary path OR a directory containing `ffmpeg`.
         # Our bundled static binary isn't named plain `ffmpeg`, so pass the file.
         "ffmpeg_location": str(ffmpeg_exe()),

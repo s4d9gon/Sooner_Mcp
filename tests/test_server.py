@@ -17,7 +17,8 @@ def test_tools_registered():
     result = server.mcp.list_tools()
     tools = asyncio.run(result) if asyncio.iscoroutine(result) else result  # mcp v2 is sync
     names = {t.name for t in tools}
-    assert {"watch", "ask", "watch_clip", "timeline", "forget", "sooner_status"} <= names
+    assert {"watch", "report", "create_skill", "setup", "ask", "watch_clip",
+            "timeline", "forget", "sooner_status"} <= names
     # every tool must have a non-empty description so agents know what to do
     for t in tools:
         assert t.description and len(t.description) > 40, t.name

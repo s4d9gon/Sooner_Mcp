@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sooner-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Sooner — the MCP server that lets AI agents actually WATCH videos: motion, actions, dialogue, sound effects, music. Full-video understanding, fast."
 readme = "README.md"
 license = { file = "LICENSE" }
