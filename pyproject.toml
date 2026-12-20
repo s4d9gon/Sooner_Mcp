@@ -9,7 +9,7 @@ description = "Sooner — the MCP server that lets AI agents actually WATCH vide
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
-authors = [{ name = "Sooner contributors" }]
+authors = [{ name = "s4d9gon" }]
 keywords = ["mcp", "ai-agent", "video-understanding", "youtube", "whisper", "computer-vision", "audio-analysis"]
 classifiers = [
   "Development Status :: 4 - Beta",
