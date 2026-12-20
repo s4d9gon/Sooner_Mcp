@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sooner": {
+      "command": "sooner",
+      "args": ["serve"],
+      "env": {
+        "GEMINI_API_KEY": ""
+      }
+    }
+  }
+}

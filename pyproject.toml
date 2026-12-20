@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sooner-mcp"
+version = "0.1.0"
+description = "Sooner — the MCP server that lets AI agents actually WATCH videos: motion, actions, dialogue, sound effects, music. Full-video understanding, fast."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Sooner contributors" }]
+keywords = ["mcp", "ai-agent", "video-understanding", "youtube", "whisper", "computer-vision", "audio-analysis"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = [
+  "mcp>=1.9.0",
+  "yt-dlp>=2025.1.1",
+  "imageio-ffmpeg>=0.5.1",
+  "opencv-python-headless>=4.9",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "librosa>=0.10.2",
+  "soundfile>=0.12.1",
+  "faster-whisper>=1.1.0",
+  # PyAV 19 removed the `metadata_errors` kwarg faster-whisper still passes
+  "av>=11,<19",
+]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0.0"]
+openai = ["openai>=1.40.0"]
+anthropic = ["anthropic>=0.34.0"]
+llm = ["google-genai>=1.0.0", "openai>=1.40.0"]
+dev = ["pytest>=8.0", "ruff>=0.6.0"]
+
+[project.urls]
+Homepage = "https://github.com/OWNER/sooner"
+Repository = "https://github.com/OWNER/sooner"
+
+[project.scripts]
+sooner = "sooner.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sooner"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+# E501: the formatter owns line length; B008: Context = None in tool signatures
+ignore = ["E501", "B008"]

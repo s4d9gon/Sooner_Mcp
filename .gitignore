@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage/
+htmlcov/
+
+# analysis artifacts / caches
+sooner_cache/
+*.mp4
+*.wav
+*.webm
+*.mkv
+!tests/fixtures/*
+.DS_Store
+
+# secrets
+.env
+.env.*
+*.pem
