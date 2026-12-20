@@ -40,8 +40,8 @@ llm = ["google-genai>=1.0.0", "openai>=1.40.0"]
 dev = ["pytest>=8.0", "ruff>=0.6.0"]
 
 [project.urls]
-Homepage = "https://github.com/OWNER/sooner"
-Repository = "https://github.com/OWNER/sooner"
+Homepage = "https://github.com/s4d9gon/Sooner"
+Repository = "https://github.com/s4d9gon/Sooner"
 
 [project.scripts]
 sooner = "sooner.cli:main"
