@@ -77,7 +77,7 @@ sum. Re-watching the same URL is a cache hit (**instant**).
 **1 — Install** (Python 3.10+, no ffmpeg/GPU needed):
 
 ```bash
-pip install "git+https://github.com/s4d9gon/Sooner.git"
+pip install "git+https://github.com/s4d9gon/Sooner_Mcp.git"
 ```
 
 **2 — Connect** — either let Sooner write your agent's config:

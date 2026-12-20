@@ -46,7 +46,7 @@ Pick **one** of the three options.
 ### Option A — one-liner from GitHub (recommended)
 
 ```bash
-pip install "git+https://github.com/s4d9gon/Sooner.git"
+pip install "git+https://github.com/s4d9gon/Sooner_Mcp.git"
 ```
 
 This downloads the repo, installs it with all dependencies, and puts the
@@ -54,7 +54,7 @@ This downloads the repo, installs it with all dependencies, and puts the
 
 > **Windows (PowerShell):**
 > ```powershell
-> pip install "git+https://github.com/s4d9gon/Sooner.git"
+> pip install "git+https://github.com/s4d9gon/Sooner_Mcp.git"
 > ```
 > If `sooner` isn't found afterwards, use `python -m sooner.cli` instead of
 > `sooner` everywhere below (or close and reopen your terminal).
@@ -63,19 +63,19 @@ This downloads the repo, installs it with all dependencies, and puts the
 
 ```bash
 pip install pipx                 # if you don't have it
-pipx install "git+https://github.com/s4d9gon/Sooner.git"
+pipx install "git+https://github.com/s4d9gon/Sooner_Mcp.git"
 ```
 
 ### Option C — clone (best if you want to read/modify the source)
 
 ```bash
-git clone https://github.com/s4d9gon/Sooner.git
-cd Sooner
+git clone https://github.com/s4d9gon/Sooner_Mcp.git
+cd Sooner_Mcp
 pip install -e .                 # editable install: edits to src/ take effect live
 ```
 
 > **Windows note:** if `git` isn't installed, download the ZIP from
-> https://github.com/s4d9gon/Sooner → unzip → `cd Sooner` → `pip install -e .`
+> https://github.com/s4d9gon/Sooner_Mcp → unzip → `cd Sooner_Mcp` → `pip install -e .`
 
 ---
 
@@ -316,7 +316,7 @@ sooner install --client cursor    # drop into an agent
 
 | Symptom | Fix |
 |---|---|
-| `sooner: command not found` | `pip install` may have put scripts elsewhere — try `python -m sooner.cli status`. Or reinstall with `pip install --user "git+https://github.com/s4d9gon/Sooner.git"` and ensure `~/.local/bin` (Linux) / `~/Library/Python/3.x/bin` (macOS) is on PATH. |
+| `sooner: command not found` | `pip install` may have put scripts elsewhere — try `python -m sooner.cli status`. Or reinstall with `pip install --user "git+https://github.com/s4d9gon/Sooner_Mcp.git"` and ensure `~/.local/bin` (Linux) / `~/Library/Python/3.x/bin` (macOS) is on PATH. |
 | `The 'mcp' package is required` | `pip install mcp` |
 | `ffmpeg: MISSING` in `sooner status` | `pip install --force-reinstall imageio-ffmpeg` |
 | `HTTP Error 403` while downloading | The site is rate-limiting datacenter IPs. Try again later, another URL, or a local file: `sooner watch /path/to/video.mp4` |
@@ -329,7 +329,7 @@ sooner install --client cursor    # drop into an agent
 | Report/skill feels shallow | Add `GEMINI_API_KEY` (§5) — the semantic layer is what writes rich reports and skills. |
 | Everything is slow | First watch always pays model-download + decode cost; re-watches are instant. Use `--brief`, `watch_clip`, or `SOONER_NO_WHISHER=1` while iterating. |
 
-**Getting help:** open an issue at https://github.com/s4d9gon/Sooner/issues
+**Getting help:** open an issue at https://github.com/s4d9gon/Sooner_Mcp/issues
 with the output of `sooner status` and the exact command you ran.
 
 ---
@@ -338,9 +338,9 @@ with the output of `sooner status` and the exact command you ran.
 
 **Update** (Option A/B installs):
 ```bash
-pip install --upgrade --force-reinstall "git+https://github.com/s4d9gon/Sooner.git"
+pip install --upgrade --force-reinstall "git+https://github.com/s4d9gon/Sooner_Mcp.git"
 ```
-Option C: `cd Sooner && git pull && pip install -e .`
+Option C: `cd Sooner_Mcp && git pull && pip install -e .`
 
 **Uninstall:**
 ```bash
